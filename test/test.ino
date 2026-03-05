@@ -4,34 +4,20 @@
 TFT_eSPI tft = TFT_eSPI();       
 
 size_t size = 128 * 160 * 2; //2 bytes per pixel
-char buffer[128 * 160 * 2]; //size + 1 for string
+char buffer[128 * 160 * 2]; 
 
 void handshake();
 void setup() {
-  Serial.begin(921600);     //increase
+  Serial.begin(1500000);    
   tft.init();     //could be rx pin conflict  //git status other project
-  tft.fillScreen(TFT_BLACK);
-  tft.setTextSize(1);
-  tft.setTextColor(TFT_WHITE);
-  tft.setCursor(0, 0);
-
   //handshake();
 }
 
-
-
 void loop() {    
-  //if (Serial.available() >= size) {
-  while(Serial.read() != 0xAA) yield();
-  size_t result = Serial.readBytes(buffer, size);    
-  if (result == size) {
-    tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);
-
-  }
-  //}
-  yield();  //allows other internal processes to execute properly
-  Serial.println("next"); Serial.flush();  //waits for outgoing data to complete //request next frame
- 
+  if (Serial.available() && Serial.read() == 0xAA && Serial.readBytes(buffer, size) == size) {   //0xAA frame start marker
+    tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);  
+    Serial.write(0xB0);  //request next frame
+ }
 }
 
 void handshake() {

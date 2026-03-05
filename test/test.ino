@@ -3,12 +3,13 @@
 
 TFT_eSPI tft = TFT_eSPI();       
 
+size_t size = 128 * 160 * 2; //2 bytes per pixel
+char buffer[128 * 160 * 2]; //size + 1 for string
+
 void handshake();
 void setup() {
-  Serial.begin(115200);   // Must match Python baudrate  //increase
-  pinMode(LED_BUILTIN, OUTPUT);  // Built-in LED
-  //Set up the display
-  tft.init();     //could be rx pin conflict  //change .h of other project
+  Serial.begin(921600);     //increase
+  tft.init();     //could be rx pin conflict  //git status other project
   tft.fillScreen(TFT_BLACK);
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE);
@@ -18,23 +19,39 @@ void setup() {
 }
 
 void loop() {    
-
+  //if (Serial.available() >= size) {
+  size_t result = Serial.readBytes(buffer, size);  
+  
+  if (result == size) {
+    //buffer[size] = '\0';  
+    //tft.print(buffer); tft.print(" ");
+    tft.setCursor(0, 0);
+    tft.fillScreen(TFT_BLACK);
+    tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);
+    return;
+  }
+  //}
+  yield();  //allows other internal processes to execute properly
 }
 
 void handshake() {
   for(;;) {
-    if (Serial.available() > 0) {
-      size_t size = 5;   
-      char buffer[size + 1] ; 
-      size_t result = Serial.readBytes(buffer, size);  //result = "hello"
+    size_t handshake_size = 5;
+    if (Serial.available() >= handshake_size) {
+   
+      char handshake_buffer[handshake_size + 1] ; 
+      size_t result = Serial.readBytes(handshake_buffer, handshake_size);  //result = "hello"
       
-      if (result == size) {
-        buffer[size] = '\0';  //buffer = "hello\0"
-        tft.print(buffer); 
+      if (result == handshake_size) {
+        handshake_buffer[handshake_size] = '\0';  //handshake_buffer = "hello\0"
+        tft.print(handshake_buffer); 
         Serial.println("world");
+        Serial.flush(); //wait for outgoing data to finish
         return;
       }
     }
     yield();  //allows other internal processes to execute properly
   }
 }
+
+

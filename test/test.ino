@@ -14,9 +14,11 @@ void setup() {
 }
 
 void loop() {    
-  if (Serial.available() && Serial.read() == 0xAA && Serial.readBytes(buffer, size) == size) {   //0xAA frame start marker
-    tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);  
-    Serial.write(0xB0);  //request next frame
+  if (Serial.available() && Serial.read() == 0xAA) {   //0xAA frame start marker
+    if(Serial.readBytes(buffer, size) == size) {
+      tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);  
+      Serial.write(0xB0);  //request next frame
+    }
  }
 }
 

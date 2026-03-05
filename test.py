@@ -2,7 +2,7 @@ import serial
 import time
 
 #Serial communication
-ser = serial.Serial(port = 'COM6', baudrate=921600)
+ser = serial.Serial(port = 'COM6', baudrate=1500000, timeout=None)
 print("started")
 
 def handshake():
@@ -14,19 +14,19 @@ def handshake():
             print(valueInString)
             break
 
-handshake()
+#handshake()
 time.sleep(3)
 file = "E:/F/file location/xampp/htdocs/testingimage/00001/output.bin"
 bytesToRead = 128 * 160 * 2 # 2 bytes per pixel
 
-while True:
-    with open(file, "rb") as video:
+with open(file, "rb") as video:
+    while True:
         chunk = video.read(bytesToRead)
         if not chunk:
             break
+        ser.write(b'\xAA')      # frame start marker
         ser.write(chunk)
-        #ser.write(bytes([0x68])) # h
-        break
+        ser.read_until(b'\xB0') # accept request next frame
 
 
     

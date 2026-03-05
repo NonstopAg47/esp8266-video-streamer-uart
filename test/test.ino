@@ -3,6 +3,7 @@
 
 TFT_eSPI tft = TFT_eSPI();       
 
+void handshake();
 void setup() {
   Serial.begin(115200);   // Must match Python baudrate  //increase
   pinMode(LED_BUILTIN, OUTPUT);  // Built-in LED
@@ -12,26 +13,28 @@ void setup() {
   tft.setTextSize(1);
   tft.setTextColor(TFT_WHITE);
   tft.setCursor(0, 0);
+
+  handshake();
 }
 
-void loop() {
-  if (Serial.available() > 0) {
-    size_t size = 5;   
-    char buffer[size + 1] ; 
-    size_t result = Serial.readBytes(buffer, size);  //result = "hello"
-    
-    if (result == size) {
-      buffer[size] = '\0';  //buffer = "hello\0"
-      tft.print(buffer); 
-      Serial.println("world");
+void loop() {    
 
-      // Example action: Toggle LED
-      for (uint8_t i = 0; i <= 10; i++) {
-        digitalWrite(LED_BUILTIN, LOW);   // Turn LED ON (LOW for ESP8266)
-        delay(500);
-        digitalWrite(LED_BUILTIN, HIGH);  // Turn LED OFF
-        delay(500);
+}
+
+void handshake() {
+  for(;;) {
+    if (Serial.available() > 0) {
+      size_t size = 5;   
+      char buffer[size + 1] ; 
+      size_t result = Serial.readBytes(buffer, size);  //result = "hello"
+      
+      if (result == size) {
+        buffer[size] = '\0';  //buffer = "hello\0"
+        tft.print(buffer); 
+        Serial.println("world");
+        return;
       }
     }
+    yield();  //allows other internal processes to execute properly
   }
 }

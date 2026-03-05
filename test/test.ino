@@ -22,7 +22,7 @@ void setup() {
 
 void loop() {    
   //if (Serial.available() >= size) {
-  
+  while(Serial.read() != 0xAA) yield();
   size_t result = Serial.readBytes(buffer, size);    
   if (result == size) {
     tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);
@@ -30,7 +30,7 @@ void loop() {
   }
   //}
   yield();  //allows other internal processes to execute properly
-  Serial.println("next"); Serial.flush();  //request next frame
+  Serial.println("next"); Serial.flush();  //waits for outgoing data to complete //request next frame
  
 }
 

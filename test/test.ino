@@ -15,23 +15,23 @@ void setup() {
   tft.setTextColor(TFT_WHITE);
   tft.setCursor(0, 0);
 
-  handshake();
+  //handshake();
 }
+
+
 
 void loop() {    
   //if (Serial.available() >= size) {
-  size_t result = Serial.readBytes(buffer, size);  
   
+  size_t result = Serial.readBytes(buffer, size);    
   if (result == size) {
-    //buffer[size] = '\0';  
-    //tft.print(buffer); tft.print(" ");
-    tft.setCursor(0, 0);
-    tft.fillScreen(TFT_BLACK);
     tft.pushImage(0, 0, 128, 160, (uint16_t *)buffer);
-    return;
+
   }
   //}
   yield();  //allows other internal processes to execute properly
+  Serial.println("next"); Serial.flush();  //request next frame
+ 
 }
 
 void handshake() {
